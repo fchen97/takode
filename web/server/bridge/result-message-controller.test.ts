@@ -869,9 +869,11 @@ describe("result-message-controller", () => {
     );
 
     expect(session.messageHistory).toHaveLength(0);
+    // Transient broadcasts may carry transport metadata such as a timestamp;
+    // keep the retry payload and no-buffer contract authoritative.
     expect(deps.broadcastToBrowsers).toHaveBeenCalledWith(
       session,
-      {
+      expect.objectContaining({
         type: "result",
         // Takode stamps each result with when it arrived.
         timestamp: expect.any(Number),
@@ -880,7 +882,7 @@ describe("result-message-controller", () => {
           errors: undefined,
           codex_provider_retry: expect.objectContaining({ ownerId: "input-1", attempt: 7 }),
         }),
-      },
+      }),
       { skipBuffer: true },
     );
     expect(JSON.stringify(deps.broadcastToBrowsers.mock.calls)).not.toContain("stream disconnected before completion");

@@ -1644,12 +1644,15 @@ export interface SessionState extends BackendSessionState {
     displayContextTokensUsed?: number;
     /** Provider-reported latest response total and normal Codex display numerator. */
     providerReportedTotalTokens?: number;
+    totalTokens?: number;
     inputTokens: number;
     outputTokens: number;
     cachedInputTokens: number;
     reasoningOutputTokens: number;
     modelContextWindow: number;
   };
+  /** Bounded cumulative token snapshots used for best-effort workspace usage histograms. */
+  token_usage_samples?: SessionTokenUsageSample[];
   /** Resolved Codex leader recycle threshold for display-only effective context metrics. */
   codex_leader_recycle_threshold_tokens?: number;
   // Claude/CloudCode token details (forwarded from result.modelUsage)
