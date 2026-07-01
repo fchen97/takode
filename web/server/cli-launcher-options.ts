@@ -96,6 +96,8 @@ export interface LaunchOptions {
   memorySessionSpaceSlug?: string;
   /** Env profile slug used to resolve launch env, matching normal session creation. */
   envSlug?: string;
+  /** Skip writing the cwd-scoped CLI fallback auth file for sessions that should not become the local default caller. */
+  skipSessionAuthFile?: boolean;
   /** Hidden implementation session omitted from normal session lists. */
   hidden?: boolean;
   /** Starts a leader's Scribe: the leader's session ID (see `SdkSessionInfo.scribeFor`). */
