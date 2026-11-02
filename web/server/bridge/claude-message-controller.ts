@@ -31,6 +31,7 @@ import {
   type TokenUsage,
 } from "./context-usage.js";
 import { computeSessionTurnMetrics } from "../user-message-classification.js";
+import { recordClaudeResultTokenUsage } from "../workspace-token-usage.js";
 import { isResultStopReasonInterrupted, isTerminalResultInterrupted } from "../result-interruption.js";
 import { markRecentAskVisibleResponseFromStream } from "../recent-ask-bundles.js";
 import {
@@ -244,6 +245,8 @@ export interface ResultMessageSessionLike {
     | "num_turns"
     | "context_used_percent"
     | "claude_token_details"
+    | "claude_model_usage"
+    | "token_usage_samples"
     | "leaderThreadStatuses"
   >;
   contextUsageHistory?: import("../session-types.js").ContextUsageHistoryEntry[];
@@ -1000,10 +1003,12 @@ export function handleResultMessage(
     deps.onSessionActivityStateChanged(session.id, "result_cleared_permissions");
   }
 
+  const resultTimestamp = Date.now();
+  recordClaudeResultTokenUsage(session.state, msg.modelUsage, resultTimestamp);
   const provisionalResultBrowserMsg: BrowserIncomingMessage = {
     type: "result",
     data: msg,
-    timestamp: Date.now(),
+    timestamp: resultTimestamp,
     ...(turnWasInterrupted ? { interrupted: true } : {}),
     ...(resultTurnRoute?.threadKey ? { threadKey: resultTurnRoute.threadKey } : {}),
     ...(resultTurnRoute?.questId ? { questId: resultTurnRoute.questId } : {}),
