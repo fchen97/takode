@@ -1,6 +1,7 @@
 import type { Hono } from "hono";
 import { listQuests } from "../quest-store.js";
 import type { QuestListSearch } from "../quest-list-filters.js";
+import { summarizeQuestForList } from "../quest-text-limits.js";
 import { grepQuests, type QuestGrepResponse } from "../quest-grep.js";
 import type { QuestmasterTask } from "../quest-types.js";
 import { getQuestOwner, sameQuestOwner, type QuestOwnerRef } from "../../shared/quest-owner.js";
@@ -34,7 +35,9 @@ export function registerQuestCliReadRoutes(api: Hono, questSearch: QuestListSear
       if (signal.aborted) return new Response(null, { status: 499 });
       throw error;
     }
-    return c.json(owner ? quests.filter((quest) => sameQuestOwner(getQuestOwner(quest), owner)) : quests);
+    const listed = owner ? quests.filter((quest) => sameQuestOwner(getQuestOwner(quest), owner)) : quests;
+    // Note summaries, not full note bodies: one quest holding a huge note must not make every list huge.
+    return c.json(listed.map((quest) => summarizeQuestForList(quest)));
   });
 
   api.get("/quests/_grep", async (c) => {
